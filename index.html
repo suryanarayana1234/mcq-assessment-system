@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JAVA + SQL MCQ Test</title>
+    <style>
+      :root {
+        --bg: #0e1b33;
+        --card: #1c2f52;
+        --accent: #06b6d4;
+        --muted: #94a3b8;
+        --correct: #22c55e;
+        --wrong: #ef4444;
+        --attempted: #22c55e;
+        --answered: #86efac;
+      }
+
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        background: linear-gradient(180deg, #142850 0%, #1a3566 60%);
+        color: #e6eef6;
+        font-family: Inter, Segoe UI, Arial, sans-serif;
+        overflow: hidden;
+      }
+
+      .wrap {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 24px;
+        margin: 0;
+      }
+      .meta {
+        text-align: center;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+
+      button {
+        background: var(--accent);
+        border: none;
+        color: #042022;
+        padding: 16px 26px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 16px;
+        transition: 0.2s;
+      }
+      button:hover {
+        opacity: 0.9;
+        transform: scale(1.05);
+      }
+      .btn-ghost {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: var(--muted);
+      }
+
+      main {
+        display: none;
+        width: 90%;
+        max-width: 1000px;
+        grid-template-columns: 1fr 260px;
+        gap: 16px;
+        margin-top: 18px;
+      }
+      .quiz-card {
+        background: var(--card);
+        padding: 18px;
+        border-radius: 10px;
+        min-height: 400px;
+      }
+      .side-panel {
+        background: var(--card);
+        padding: 14px;
+        border-radius: 10px;
+      }
+      .question-text {
+        margin-top: 8px;
+        font-size: 17px;
+        line-height: 1.4;
+      }
+      .options {
+        margin-top: 14px;
+        display: grid;
+        gap: 10px;
+      }
+      .option {
+        padding: 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .option:hover {
+        background: rgba(6, 182, 212, 0.1);
+      }
+      .option.selected {
+        outline: 2px solid var(--attempted);
+        background: rgba(34, 197, 94, 0.15);
+      }
+      .progress {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 12px;
+        transition: 0.2s;
+      }
+      .dot.attempted {
+        background: var(--attempted);
+        color: #001820;
+      }
+      .dot.answered {
+        background: var(--answered);
+        color: #001820;
+      }
+      .score-summary.good {
+        background: rgba(34, 197, 94, 0.2);
+      }
+      .score-summary.bad {
+        background: rgba(239, 68, 68, 0.2);
+      }
+      #instructions {
+        text-align: center;
+        max-width: 800px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 12px;
+      }
+
+      #resultOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 20, 40, 0.96);
+        color: #fff;
+        display: none;
+        overflow: auto;
+        z-index: 9999;
+        padding: 40px;
+        box-sizing: border-box;
+      }
+      .answer-block {
+        background: rgba(255, 255, 255, 0.05);
+        margin-bottom: 15px;
+        padding: 14px;
+        border-radius: 8px;
+      }
+      .correct-answer {
+        color: var(--correct);
+        font-weight: bold;
+      }
+      .wrong-answer {
+        color: var(--wrong);
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div id="instructions">
+        <h1>JAVA + SQL — MCQ Assessment</h1>
+        <div class="meta">20 Questions • 20 Minutes • No Negative Marking</div>
+        <p
+          style="
+            color: var(--muted);
+            text-align: left;
+            max-width: 700px;
+            margin: 20px auto;
+            font-size: 15px;
+            line-height: 1.6;
+          "
+        >
+          <strong>Instructions:</strong><br />
+          • 20 questions total (10 Java + 10 SQL).<br />
+          • 1 mark per correct answer.<br />
+          • No negative marking.<br />
+          • Navigate using “Next” and “Previous”.<br />
+          • After submitting, result will appear in fullscreen.<br />
+          • <strong>Passing rule:</strong> Score ≥ 15 → Pass ✅; otherwise Fail
+          ❌
+        </p>
+        <button id="startBtn">Start Test</button>
+      </div>
+
+      <main id="mainArea">
+        <section class="quiz-card" id="quizArea">
+          <div id="qcount"></div>
+          <div class="question-text" id="questionText"></div>
+          <div class="options" id="options"></div>
+          <div
+            class="nav"
+            style="
+              margin-top: 16px;
+              display: flex;
+              justify-content: space-between;
+            "
+          >
+            <button id="prevBtn" class="btn-ghost">Previous</button>
+            <button id="nextBtn" class="btn-ghost">Next</button>
+            <button id="submitBtn">Submit Test</button>
+          </div>
+        </section>
+
+        <aside class="side-panel">
+          <strong>Progress</strong>
+          <div class="progress" id="progress"></div>
+          <div style="margin-top: 10px">
+            Score: <span id="liveScore">0</span>/20
+          </div>
+        </aside>
+      </main>
+
+      <div id="resultOverlay"></div>
+    </div>
+
+    <script>
+      const QUESTIONS = [
+        // Java
+        {
+          q: "Which keyword is used to inherit a class in Java?",
+          options: ["implement", "inherits", "extends", "super"],
+          a: 2,
+        },
+        {
+          q: "Which is not an OOP principle?",
+          options: [
+            "Encapsulation",
+            "Polymorphism",
+            "Abstraction",
+            "Compilation",
+          ],
+          a: 3,
+        },
+        {
+          q: "Entry point in a Java program?",
+          options: ["main()", "start()", "execute()", "run()"],
+          a: 0,
+        },
+        {
+          q: "Which collection allows duplicates?",
+          options: ["Set", "Map", "List", "None"],
+          a: 2,
+        },
+        {
+          q: "Default value of int in Java?",
+          options: ["0", "null", "undefined", "1"],
+          a: 0,
+        },
+        {
+          q: "Keyword to prevent inheritance?",
+          options: ["final", "static", "const", "abstract"],
+          a: 0,
+        },
+        {
+          q: "Exception for array index out of range?",
+          options: [
+            "NullPointerException",
+            "ArrayIndexOutOfBoundsException",
+            "ArithmeticException",
+            "IOException",
+          ],
+          a: 1,
+        },
+        {
+          q: "Method to start a thread?",
+          options: ["run()", "start()", "execute()", "launch()"],
+          a: 1,
+        },
+        {
+          q: "JVM stands for?",
+          options: [
+            "Java Variable Machine",
+            "Java Virtual Machine",
+            "Java Visual Machine",
+            "Just Virtual Machine",
+          ],
+          a: 1,
+        },
+        {
+          q: "Which access modifier gives visibility to all?",
+          options: ["private", "protected", "public", "default"],
+          a: 2,
+        },
+        // SQL
+        {
+          q: "Which SQL statement extracts data?",
+          options: ["GET", "EXTRACT", "SELECT", "PICK"],
+          a: 2,
+        },
+        {
+          q: "Clause to filter rows?",
+          options: ["ORDER BY", "WHERE", "GROUP BY", "HAVING"],
+          a: 1,
+        },
+        {
+          q: "Command to remove all rows but keep table?",
+          options: ["DELETE", "DROP", "TRUNCATE", "REMOVE"],
+          a: 2,
+        },
+        {
+          q: "Key uniquely identifying record?",
+          options: [
+            "Primary Key",
+            "Foreign Key",
+            "Candidate Key",
+            "Unique Key",
+          ],
+          a: 0,
+        },
+        {
+          q: "Function to count rows?",
+          options: ["SUM()", "COUNT()", "ROWS()", "NUMBER()"],
+          a: 1,
+        },
+        {
+          q: "Command to modify data?",
+          options: ["ALTER", "UPDATE", "CHANGE", "INSERT"],
+          a: 1,
+        },
+        {
+          q: "Statement to create new table?",
+          options: ["CREATE TABLE", "NEW TABLE", "ADD TABLE", "MAKE TABLE"],
+          a: 0,
+        },
+        {
+          q: "Keyword to sort result-set?",
+          options: ["SORT BY", "GROUP BY", "ORDER BY", "ARRANGE"],
+          a: 2,
+        },
+        {
+          q: "DML stands for?",
+          options: [
+            "Data Manipulation Language",
+            "Data Management Language",
+            "Database Markup Language",
+            "Data Modification Level",
+          ],
+          a: 0,
+        },
+        {
+          q: "Clause to group rows?",
+          options: ["WHERE", "ORDER BY", "GROUP BY", "HAVING"],
+          a: 2,
+        },
+      ];
+
+      let quiz = [];
+      let answers = [];
+      let current = 0;
+
+      function buildQuiz() {
+        quiz = QUESTIONS;
+        answers = Array(quiz.length).fill(null);
+      }
+      function renderProgress() {
+        const progress = document.getElementById("progress");
+        progress.innerHTML = "";
+        quiz.forEach((_, i) => {
+          const d = document.createElement("div");
+          d.className = "dot";
+          if (answers[i] !== null) d.classList.add("attempted");
+          if (answers[i] === quiz[i].a) d.classList.add("answered");
+          d.textContent = i + 1;
+          d.onclick = () => {
+            current = i;
+            renderQuestion();
+          };
+          progress.appendChild(d);
+        });
+      }
+      function renderQuestion() {
+        const q = quiz[current];
+        document.getElementById("qcount").textContent = `Question ${
+          current + 1
+        } of ${quiz.length}`;
+        document.getElementById("questionText").textContent = q.q;
+        const opts = document.getElementById("options");
+        opts.innerHTML = "";
+        q.options.forEach((op, i) => {
+          const div = document.createElement("div");
+          div.className =
+            "option" + (answers[current] === i ? " selected" : "");
+          div.textContent = String.fromCharCode(65 + i) + ". " + op;
+          div.onclick = () => {
+            answers[current] = i;
+            updateScore();
+            renderProgress();
+            renderQuestion();
+          };
+          opts.appendChild(div);
+        });
+        renderProgress();
+      }
+      function updateScore() {
+        let s = 0;
+        quiz.forEach((q, i) => {
+          if (answers[i] === q.a) s++;
+        });
+        document.getElementById("liveScore").textContent = s;
+      }
+      function showResult() {
+        const score = answers.reduce(
+          (acc, ans, i) => acc + (ans === quiz[i].a ? 1 : 0),
+          0
+        );
+        const overlay = document.getElementById("resultOverlay");
+        const status = score >= 15 ? "Passed ✅" : "Failed ❌";
+        const cls = score >= 15 ? "good" : "bad";
+        overlay.style.display = "block";
+        let html = `<h1 style="text-align:center;">Result Summary</h1>
+  <div class="score-summary ${cls}" style="padding:12px;border-radius:8px;text-align:center;margin-bottom:20px">
+    <h2>Your Score: ${score}/${quiz.length}</h2><h3>${status}</h3>
+  </div>`;
+
+        html += `<h3>Review Answers:</h3>`;
+        quiz.forEach((q, i) => {
+          if (answers[i] !== q.a) {
+            html += `<div class="answer-block">
+        <strong>Q${i + 1}:</strong> ${q.q}<br>
+        <span class="wrong-answer">Your Answer: ${
+          answers[i] !== null
+            ? String.fromCharCode(65 + answers[i]) +
+              ". " +
+              q.options[answers[i]]
+            : "Not Answered"
+        }</span><br>
+        <span class="correct-answer">Correct Answer: ${String.fromCharCode(
+          65 + q.a
+        )}. ${q.options[q.a]}</span>
+      </div>`;
+          }
+        });
+        html += `<div style="text-align:center;margin-top:20px"><button onclick="location.reload()">Restart Test</button></div>`;
+        overlay.innerHTML = html;
+      }
+
+      document.getElementById("startBtn").onclick = () => {
+        document.getElementById("instructions").style.display = "none";
+        document.getElementById("mainArea").style.display = "grid";
+        buildQuiz();
+        renderQuestion();
+        if (document.documentElement.requestFullscreen)
+          document.documentElement.requestFullscreen();
+      };
+      document.getElementById("nextBtn").onclick = () => {
+        if (current < quiz.length - 1) {
+          current++;
+          renderQuestion();
+        }
+      };
+      document.getElementById("prevBtn").onclick = () => {
+        if (current > 0) {
+          current--;
+          renderQuestion();
+        }
+      };
+      document.getElementById("submitBtn").onclick = () => {
+        if (confirm("Submit test?")) showResult();
+      };
+    </script>
+  </body>
+</html>
